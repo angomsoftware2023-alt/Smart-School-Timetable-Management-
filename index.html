@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart School Timetable Management</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230b3b8c' stroke='%23f5b014' stroke-width='6'/%3E%3Cpath d='M50 18 L76 29 L50 40 L24 29 Z' fill='%23f5b014'/%3E%3Ccircle cx='38' cy='59' r='16' fill='%23ffffff' stroke='%23f5b014' stroke-width='3'/%3E%3Cpath d='M38 59 L38 49 M38 59 L46 62' stroke='%230b3b8c' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='54' y='44' width='24' height='26' rx='3' fill='%23ffffff' stroke='%23f5b014' stroke-width='2.5'/%3E%3Crect x='54' y='44' width='24' height='8' fill='%230b3b8c'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --navy: #0b3b8c;
+      --navy-dark: #072863;
+      --navy-light: #e8effa;
+      --gold: #f5b014;
+      --gold-dark: #d99600;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(11, 59, 140, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    #error-banner {
+      display: none;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-bottom: 2px solid #dc2626;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #fff;
+      padding: 14px 18px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      background: #fff;
+      border-radius: 50%;
+      border: 2.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .brand-text h1 { font-size: 1.18rem; font-weight: 800; color: #fff; }
+    .brand-text p { font-size: 0.78rem; color: #dbeafe; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .nav-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .nav-tabs {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 2px;
+      padding: 0 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 13px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--navy); background: var(--navy-light); }
+    .tab-btn.active { color: var(--navy); border-bottom-color: var(--gold); background: #f8fafc; }
+
+    .container { max-width: 1380px; margin: 18px auto; padding: 0 14px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.77rem; }
+    .btn-gold { background: var(--gold); color: #1e293b; }
+    .btn-gold:hover { background: var(--gold-dark); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-dark); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-wa { background: #15803d; color: #fff; }
+    .btn-wa:hover { background: #166534; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; color: var(--navy); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+    }
+    .stat-box.gold { border-left-color: var(--gold); }
+    .stat-box.danger { border-left-color: var(--danger); }
+    .stat-box.success { border-left-color: var(--success); }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+    .classes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .class-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .class-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .class-card-title { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .subj-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .subj-list-item.core { border-left: 3px solid #2563eb; }
+    .subj-list-item.lang { border-left: 3px solid #7c3aed; }
+    .subj-list-item.light { border-left: 3px solid #16a34a; }
+    .subj-rm-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .alert-danger { background: var(--danger-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: var(--success-bg); border: 1px solid #bbf7d0; color: #166534; }
+    .alert-warning { background: var(--warning-bg); border: 1px solid #fde68a; color: #92400e; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(11,59,140,0.12);
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-weight: 600; white-space: nowrap; }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .tt-cell {
+      cursor: pointer;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.1s, box-shadow 0.1s;
+      min-width: 126px;
+    }
+    .tt-cell:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(11,59,140,0.15); border-color: var(--navy); }
+    .tt-cell.core { background: #eff6ff; border-color: #bfdbfe; }
+    .tt-cell.lang { background: #f5f3ff; border-color: #ddd6fe; }
+    .tt-cell.light { background: #f0fdf4; border-color: #bbf7d0; }
+    .tt-cell.exam { background: #fffbeb !important; border: 2px solid #f59e0b !important; }
+    .tt-cell.sub { background: #fef2f2 !important; border: 1.5px dashed #dc2626 !important; }
+    .tt-code { font-size: 0.69rem; font-weight: 800; color: var(--navy); }
+    .tt-subject { font-weight: 700; color: var(--navy-dark); font-size: 0.78rem; line-height: 1.2; margin-top: 1px; }
+    .tt-teacher { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-navy { background: var(--navy-light); color: var(--navy); }
+    .badge-gold { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; }
+    .badge-success { background: #dcfce7; color: #166534; }
+
+    .check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--navy); border-radius: 99px; }
+    .bar-fill.high { background: var(--danger); }
+    .bar-fill.mid { background: var(--gold-dark); }
+
+    .class-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--navy-light);
+      color: var(--navy-dark);
+      border: 1px solid #bfdbfe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .class-chip button {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .wa-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .wa-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .wa-msg-preview {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+      white-space: pre-wrap;
+      color: #334155;
+      margin-bottom: 8px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h3 { font-size: 0.98rem; }
+    .modal-close { background: transparent; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; line-height: 1; }
+    .modal-body { padding: 16px; max-height: 75vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-footer {
+      max-width: 1380px;
+      margin: 24px auto 0;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      .nav-wrap, .header-actions, .app-footer, .no-print { display: none !important; }
+      .app-header { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000 !important; }
+      .brand-text h1, .brand-text p { color: #000 !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="error-banner"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-label="Smart School Timetable Management Crest">
+          <svg viewBox="0 0 100 100" width="50" height="50" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="46" fill="#0b3b8c" stroke="#f5b014" stroke-width="5"/>
+            <path d="M50 16 L78 27 L50 38 L22 27 Z" fill="#f5b014"/>
+            <path d="M36 33 L36 42 Q50 48 64 42 L64 33" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="37" cy="60" r="17" fill="#ffffff" stroke="#f5b014" stroke-width="3"/>
+            <line x1="37" y1="60" x2="37" y2="49" stroke="#0b3b8c" stroke-width="3" stroke-linecap="round"/>
+            <line x1="37" y1="60" x2="46" y2="63" stroke="#0b3b8c" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="54" y="45" width="25" height="27" rx="3" fill="#ffffff" stroke="#f5b014" stroke-width="2.5"/>
+            <rect x="54" y="45" width="25" height="8" rx="1" fill="#0b3b8c"/>
+            <line x1="61" y1="42" x2="61" y2="48" stroke="#f5b014" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="72" y1="42" x2="72" y2="48" stroke="#f5b014" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="61" cy="59" r="2" fill="#16a34a"/>
+            <circle cx="67" cy="59" r="2" fill="#0b3b8c"/>
+            <circle cx="73" cy="59" r="2" fill="#16a34a"/>
+            <circle cx="61" cy="66" r="2" fill="#0b3b8c"/>
+            <circle cx="67" cy="66" r="2" fill="#16a34a"/>
+            <circle cx="73" cy="66" r="2" fill="#0b3b8c"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="hdr-school-name">Smart School Timetable Management</h1>
+          <p id="hdr-school-sub">Boarding &amp; Day-Boarding Home - Wangkhei, Imphal East Manipur - #7005917124</p>
+        </div>
+      </div>
+      <div class="header-actions no-print">
+        <button class="btn btn-wa" onclick="openWhatsAppHub()">WhatsApp Reminders</button>
+        <button class="btn btn-outline" onclick="openSharePortalModal()">Share Portal Link</button>
+        <button class="btn btn-gold" onclick="autoGenerateTimetable()">Generate Timetable</button>
+        <button class="btn btn-outline" onclick="window.print()">Print</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrap no-print">
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Today Dashboard</button>
+      <button class="tab-btn" data-tab="timetable" onclick="switchTab('timetable')">Master Timetable</button>
+      <button class="tab-btn" data-tab="exams" onclick="switchTab('exams')">Exams &amp; Tests</button>
+      <button class="tab-btn" data-tab="attendance" onclick="switchTab('attendance')">Attendance</button>
+      <button class="tab-btn" data-tab="substitution" onclick="switchTab('substitution')">Substitution</button>
+      <button class="tab-btn" data-tab="workload" onclick="switchTab('workload')">Slot Tracker</button>
+      <button class="tab-btn" data-tab="teachers" onclick="switchTab('teachers')">Teachers</button>
+      <button class="tab-btn" data-tab="classes" onclick="switchTab('classes')">Classes &amp; Subjects</button>
+      <button class="tab-btn" data-tab="subjects" onclick="switchTab('subjects')">Subjects</button>
+      <button class="tab-btn" data-tab="notices" onclick="switchTab('notices')">Notices &amp; Alerts</button>
+      <button class="tab-btn" data-tab="setup" onclick="switchTab('setup')">Setup</button>
+    </div>
+  </nav>
+
+  <main class="container" id="tab-content"></main>
+
+  <footer class="app-footer no-print">
+    <div>&copy; <span id="foot-year"></span> Smart School Timetable Management - Wangkhei, Imphal East Manipur</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-sm btn-outline" onclick="exportCSV()">Export CSV</button>
+      <button class="btn btn-sm btn-outline" onclick="exportJSON()">Backup JSON</button>
+      <label class="btn btn-sm btn-outline" style="cursor:pointer;">
+        Restore JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+      </label>
+      <button class="btn btn-sm btn-danger" onclick="confirmReset()">Reset to Sample Data</button>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Details</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirm-overlay" onclick="if(event.target===this) closeConfirm()">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <h3 id="confirm-title">Confirm</h3>
+        <button class="modal-close" onclick="closeConfirm()">&times;</button>
+      </div>
+      <div class="modal-body" id="confirm-body">Are you sure?</div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showErrorBanner(msg) {
+      var b = document.getElementById('error-banner');
+      if (b) {
+        b.style.display = 'block';
+        b.textContent = 'Error: ' + msg;
+      }
+    }
+    window.onerror = function(msg, src, line) {
+      showErrorBanner(msg + ' (line ' + line + ')');
+      return false;
+    };
+
+    var STORAGE_KEY = 'sgtm_v11';
+    var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var DEFAULT_CLASSES = [
+      'Pre-Nursery',
+      'Nursery',
+      'KG',
+      'Class I',
+      'Class II',
+      'Class III',
+      'Class IV',
+      'Class V'
+    ];
+
+    var state = null;
+    var currentTab = 'dashboard';
+    var ttViewMode = 'class';
+    var ttSelectedClass = 'Pre-Nursery';
+    var ttSelectedTeacher = 't1';
+    var ttSelectedDay = 'Monday';
+    var attViewMode = 'daily';
+    var attDate = '';
+    var subDate = '';
+    var workloadHorizon = 'weekly';
+    var editTeacherId = null;
+    var subjectFilterClass = 'ALL';
+    var waSentMap = {};
+    var confirmCallback = null;
+    var portalClass = 'Pre-Nursery';
+    var portalMode = 'daily';
+    var portalDate = '';
+    var portalMonth = '';
+
+    function isReadOnlyPortal() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        return params.get('portal') === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function todayISO() {
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function dayNameFromISO(iso) {
+      var d = new Date(iso + 'T12:00:00');
+      var names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      return names[d.getDay()];
+    }
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    function getDefaultSubjects() {
+      return [
+        { id: 'pn_conv', className: 'Pre-Nursery', code: 'CONV', name: 'Conversation', category: 'light', weeklyTarget: 4 },
+        { id: 'pn_draw', className: 'Pre-Nursery', code: 'DRAW', name: 'Drawing', category: 'light', weeklyTarget: 3 },
+        { id: 'pn_alph', className: 'Pre-Nursery', code: 'MY ALPH', name: 'My Alphabet', category: 'core', weeklyTarget: 5 },
+        { id: 'pn_num', className: 'Pre-Nursery', code: 'Number 1-50', name: 'Number 1 to 50', category: 'core', weeklyTarget: 5 },
+        { id: 'pn_picd', className: 'Pre-Nursery', code: 'PIC.DIC', name: 'Picture Dictionary', category: 'light', weeklyTarget: 3 },
+        { id: 'pn_play', className: 'Pre-Nursery', code: 'PLAY ACT', name: 'Play Activity', category: 'light', weeklyTarget: 3 },
+        { id: 'pn_r2w', className: 'Pre-Nursery', code: 'READ 2Wrt', name: 'Read to Write', category: 'core', weeklyTarget: 4 },
+        { id: 'pn_rdy', className: 'Pre-Nursery', code: 'RDY2Wrt/Cap+Sm', name: 'Ready to Write - Capital + Small Letters', category: 'core', weeklyTarget: 4 },
+        { id: 'pn_rhy', className: 'Pre-Nursery', code: 'RHY', name: 'Rhymes', category: 'light', weeklyTarget: 3 },
+
+        { id: 'nur_draw', className: 'Nursery', code: 'DRAW', name: 'Drawing', category: 'light', weeklyTarget: 3 },
+        { id: 'nur_eng', className: 'Nursery', code: 'ENG', name: 'English', category: 'core', weeklyTarget: 6 },
+        { id: 'nur_hin', className: 'Nursery', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 5 },
+        { id: 'nur_man', className: 'Nursery', code: 'MANI', name: 'Manipuri', category: 'lang', weeklyTarget: 5 },
+        { id: 'nur_math', className: 'Nursery', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'nur_picd', className: 'Nursery', code: 'PIC.D', name: 'Picture Dictionary', category: 'light', weeklyTarget: 4 },
+        { id: 'nur_rhy', className: 'Nursery', code: 'RHYM', name: 'Rhymes', category: 'light', weeklyTarget: 3 },
+
+        { id: 'kg_draw', className: 'KG', code: 'DRAW', name: 'Drawing', category: 'light', weeklyTarget: 3 },
+        { id: 'kg_eng', className: 'KG', code: 'ENG', name: 'English', category: 'core', weeklyTarget: 6 },
+        { id: 'kg_hin', className: 'KG', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 5 },
+        { id: 'kg_man', className: 'KG', code: 'MANI', name: 'Manipuri', category: 'lang', weeklyTarget: 5 },
+        { id: 'kg_math', className: 'KG', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'kg_rhy', className: 'KG', code: 'RHYM', name: 'Rhymes', category: 'light', weeklyTarget: 3 },
+        { id: 'kg_sci', className: 'KG', code: 'SCI', name: 'Science', category: 'core', weeklyTarget: 4 },
+
+        { id: 'c1_eng', className: 'Class I', code: 'ENG', name: 'English', category: 'core', weeklyTarget: 6 },
+        { id: 'c1_hin', className: 'Class I', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 4 },
+        { id: 'c1_man', className: 'Class I', code: 'MANI', name: 'Manipuri', category: 'lang', weeklyTarget: 4 },
+        { id: 'c1_math', className: 'Class I', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'c1_min', className: 'Class I', code: 'MINOR', name: 'Minor Subject', category: 'light', weeklyTarget: 3 },
+        { id: 'c1_sc', className: 'Class I', code: 'SC', name: 'Science', category: 'core', weeklyTarget: 5 },
+        { id: 'c1_sst', className: 'Class I', code: 'S.ST', name: 'Social Studies', category: 'core', weeklyTarget: 4 },
+
+        { id: 'c2_eng', className: 'Class II', code: 'ENG', name: 'English', category: 'core', weeklyTarget: 6 },
+        { id: 'c2_hin', className: 'Class II', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 4 },
+        { id: 'c2_man', className: 'Class II', code: 'MAN', name: 'Manipuri', category: 'lang', weeklyTarget: 4 },
+        { id: 'c2_math', className: 'Class II', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'c2_min', className: 'Class II', code: 'MINOR', name: 'Minor Subject', category: 'light', weeklyTarget: 3 },
+        { id: 'c2_sc', className: 'Class II', code: 'SC', name: 'Science', category: 'core', weeklyTarget: 5 },
+        { id: 'c2_sst', className: 'Class II', code: 'S.ST', name: 'Social Studies', category: 'core', weeklyTarget: 4 },
+
+        { id: 'c3_eng', className: 'Class III', code: 'ENG/GR', name: 'English / Grammar', category: 'core', weeklyTarget: 6 },
+        { id: 'c3_hin', className: 'Class III', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 4 },
+        { id: 'c3_man', className: 'Class III', code: 'MAN', name: 'Manipuri', category: 'lang', weeklyTarget: 4 },
+        { id: 'c3_math', className: 'Class III', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'c3_min', className: 'Class III', code: 'MINOR', name: 'Minor Subject', category: 'light', weeklyTarget: 3 },
+        { id: 'c3_sci', className: 'Class III', code: 'SCI', name: 'Science', category: 'core', weeklyTarget: 5 },
+        { id: 'c3_sst', className: 'Class III', code: 'S.ST', name: 'Social Studies', category: 'core', weeklyTarget: 4 },
+
+        { id: 'c4_eng', className: 'Class IV', code: 'ENG/GR', name: 'English / Grammar', category: 'core', weeklyTarget: 6 },
+        { id: 'c4_hin', className: 'Class IV', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 5 },
+        { id: 'c4_man', className: 'Class IV', code: 'MANI', name: 'Manipuri', category: 'lang', weeklyTarget: 5 },
+        { id: 'c4_math', className: 'Class IV', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'c4_min', className: 'Class IV', code: 'MINOR', name: 'Minor Subject', category: 'light', weeklyTarget: 4 },
+        { id: 'c4_sci', className: 'Class IV', code: 'SCI', name: 'Science', category: 'core', weeklyTarget: 6 },
+
+        { id: 'c5_eng', className: 'Class V', code: 'ENG/GR', name: 'English / Grammar', category: 'core', weeklyTarget: 6 },
+        { id: 'c5_hin', className: 'Class V', code: 'HINDI', name: 'Hindi', category: 'lang', weeklyTarget: 5 },
+        { id: 'c5_man', className: 'Class V', code: 'MAN', name: 'Manipuri', category: 'lang', weeklyTarget: 5 },
+        { id: 'c5_math', className: 'Class V', code: 'MATHS', name: 'Mathematics', category: 'core', weeklyTarget: 6 },
+        { id: 'c5_min', className: 'Class V', code: 'MINOR', name: 'Minor Subject', category: 'light', weeklyTarget: 4 },
+        { id: 'c5_sci', className: 'Class V', code: 'SCI', name: 'Science', category: 'core', weeklyTarget: 6 }
+      ];
+    }
+
+    function getDefaultState() {
+      var tdy = todayISO();
+      return {
+        settings: {
+          schoolName: 'Smart School Timetable Management',
+          tagline: 'Boarding & Day-Boarding Home',
+          address: 'Wangkhei, Imphal East Manipur',
+          phone: '7005917124',
+          startTime: '08:30',
+          periodDuration: 45,
+          recessAfter: 3,
+          recessDuration: 25,
+          periodsPerDay: 6,
+          halfDaySaturday: true,
+          saturdayPeriods: 4,
+          classes: DEFAULT_CLASSES.slice(),
+          cloudSyncUrl: ''
+        },
+        subjects: getDefaultSubjects(),
+        teachers: [
+          { id: 't1', name: 'R.K. Tombi Devi', gender: 'Female', address: 'Kongba, Imphal-East', phone: '9862100101', email: 'tombi@sgtm.edu', subjectCodes: ['ENG', 'ENG/GR', 'MY ALPH', 'READ 2Wrt'], maxPerDay: 6 },
+          { id: 't2', name: 'M. Biren Singh', gender: 'Male', address: 'Porompat, Imphal-East', phone: '9862100102', email: '', subjectCodes: ['MATHS', 'Number 1-50'], maxPerDay: 6 },
+          { id: 't3', name: 'L. Sanatombi Chanu', gender: 'Female', address: 'Wangkhei, Imphal-East', phone: '9862100103', email: 'sanatombi@sgtm.edu', subjectCodes: ['SCI', 'SC', 'MINOR'], maxPerDay: 6 },
+          { id: 't4', name: 'N. Chaoba Singh', gender: 'Male', address: 'Bishnupur, Manipur', phone: '9862100104', email: '', subjectCodes: ['S.ST', 'HINDI'], maxPerDay: 6 },
+          { id: 't5', name: 'K. Ibemhal Devi', gender: 'Female', address: 'Singjamei, Imphal', phone: '9862100105', email: '', subjectCodes: ['MANI', 'MAN', 'HINDI'], maxPerDay: 6 },
+          { id: 't6', name: 'S. Joykumar Singh', gender: 'Male', address: 'Kakching, Manipur', phone: '9862100106', email: '', subjectCodes: ['HINDI', 'MANI', 'MAN', 'MINOR'], maxPerDay: 6 },
+          { id: 't7', name: 'P. Memcha Devi', gender: 'Female', address: 'Khurai, Imphal-East', phone: '9862100107', email: '', subjectCodes: ['DRAW', 'RHY', 'RHYM', 'PIC.D', 'PIC.DIC', 'PLAY ACT', 'CONV'], maxPerDay: 6 },
+          { id: 't8', name: 'Th. Romen Singh', gender: 'Male', address: 'Lamlong, Imphal-East', phone: '9862100108', email: 'romen@sgtm.edu', subjectCodes: ['ENG', 'ENG/GR', 'MATHS', 'RDY2Wrt/Cap+Sm'], maxPerDay: 6 },
+          { id: 't9', name: 'A. Linthoi Chanu', gender: 'Female', address: 'Kongba Bazar, Imphal', phone: '9862100109', email: '', subjectCodes: ['SCI', 'SC', 'DRAW', 'CONV', 'PIC.DIC'], maxPerDay: 6 },
+          { id: 't10', name: 'Doljit Singh', gender: 'Male', address: 'Imphal-East', phone: '9862100110', email: '', subjectCodes: ['MATHS', 'S.ST', 'MINOR', 'PLAY ACT', 'RDY2Wrt/Cap+Sm'], maxPerDay: 6 }
+        ],
+        timetable: {},
+        exams: [
+          { id: 'e1', date: tdy, className: 'Class V', periodIndex: 0, title: 'Unit Test I - ENG/GR', note: 'Chapters 1 to 3 grammar and comprehension.' }
+        ],
+        notices: [
+          { id: 'n1', date: tdy, level: 'Info', className: 'All Classes', title: 'Welcome to Smart School Timetable Management', message: 'Check this portal daily for updated class timings, teachers, exams, and school alerts.' }
+        ],
+        attendance: {},
+        substitutions: {}
+      };
+    }
+
+    function safeLoad() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && parsed.teachers && parsed.subjects) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function safeSave() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      syncToCloudIfConfigured();
+    }
+
+    function syncToCloudIfConfigured() {
+      var url = (state && state.settings && state.settings.cloudSyncUrl) ? String(state.settings.cloudSyncUrl).trim() : '';
+      if (!url || isReadOnlyPortal()) return;
+      try {
+        fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        }).catch(function() {});
+      } catch (e) {}
+    }
+
+    function encodeStateSnapshot() {
+      try {
+        var payload = {
+          settings: {
+            schoolName: state.settings.schoolName,
+            tagline: state.settings.tagline,
+            address: state.settings.address,
+            phone: state.settings.phone,
+            startTime: state.settings.startTime,
+            periodDuration: state.settings.periodDuration,
+            recessAfter: state.settings.recessAfter,
+            recessDuration: state.settings.recessDuration,
+            periodsPerDay: state.settings.periodsPerDay,
+            halfDaySaturday: state.settings.halfDaySaturday,
+            saturdayPeriods: state.settings.saturdayPeriods,
+            classes: state.settings.classes
+          },
+          subjects: state.subjects,
+          teachers: state.teachers.map(function(t) {
+            return { id: t.id, name: t.name, phone: t.phone, subjectCodes: t.subjectCodes, maxPerDay: t.maxPerDay };
+          }),
+          timetable: state.timetable,
+          exams: state.exams,
+          notices: state.notices || [],
+          attendance: state.attendance,
+          substitutions: state.substitutions
+        };
+        var json = JSON.stringify(payload);
+        var bytes = new TextEncoder().encode(json);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeStateSnapshot(token) {
+      try {
+        if (!token) return null;
+        var b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var json = new TextDecoder().decode(bytes);
+        var parsed = JSON.parse(json);
+        if (parsed && parsed.settings && parsed.teachers && parsed.subjects) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function getHashSnapshotToken() {
+      var h = window.location.hash || '';
+      var m = h.match(/(?:^|&)s=([^&]+)/);
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    function getPeriodsForDay(day) {
+      if (day === 'Saturday' && state.settings.halfDaySaturday) {
+        return Number(state.settings.saturdayPeriods) || 4;
+      }
+      return Number(state.settings.periodsPerDay) || 6;
+    }
+
+    function formatMinutes(totalMin) {
+      var h24 = Math.floor(totalMin / 60) % 24;
+      var m = totalMin % 60;
+      var ampm = h24 >= 12 ? 'PM' : 'AM';
+      var h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return h12 + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+    }
+
+    function getBellSchedule(count) {
+      var parts = (state.settings.startTime || '08:30').split(':');
+      var cursor = (Number(parts[0]) || 8) * 60 + (Number(parts[1]) || 30);
+      var dur = Number(state.settings.periodDuration) || 45;
+      var rAfter = Number(state.settings.recessAfter) || 3;
+      var rDur = Number(state.settings.recessDuration) || 25;
+      var slots = [];
+      for (var i = 0; i < count; i++) {
+        var start = cursor;
+        var end = cursor + dur;
+        slots.push({ index: i, label: 'P' + (i + 1), start: formatMinutes(start), end: formatMinutes(end) });
+        cursor = end;
+        if (i + 1 === rAfter && i + 1 < count) cursor += rDur;
+      }
+      return slots;
+    }
+
+    function findSubject(id) {
+      for (var i = 0; i < state.subjects.length; i++) {
+        if (state.subjects[i].id === id) return state.subjects[i];
+      }
+      return null;
+    }
+
+    function findTeacher(id) {
+      for (var i = 0; i < state.teachers.length; i++) {
+        if (state.teachers[i].id === id) return state.teachers[i];
+      }
+      return null;
+    }
+
+    function subjectsForClass(cls) {
+      return state.subjects.filter(function(s) { return s.className === cls; });
+    }
+
+    function allUniqueCodes() {
+      var map = {};
+      var out = [];
+      state.subjects.forEach(function(s) {
+        if (!map[s.code]) {
+          map[s.code] = true;
+          out.push(s.code);
+        }
+      });
+      return out;
+    }
+
+    function updateHeader() {
+      var nameEl = document.getElementById('hdr-school-name');
+      var subEl = document.getElementById('hdr-school-sub');
+      if (nameEl) nameEl.textContent = state.settings.schoolName;
+      if (subEl) subEl.textContent = state.settings.tagline + ' - ' + state.settings.address + ' - #' + state.settings.phone;
+      document.title = state.settings.schoolName;
+    }
+
+    function showToast(msg) {
+      var el = document.createElement('div');
+      el.textContent = msg;
+      el.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#0b3b8c;color:#fff;padding:10px 16px;border-radius:8px;border-left:4px solid #f5b014;box-shadow:0 6px 20px rgba(0,0,0,0.25);z-index:200;font-size:0.84rem;font-weight:600;max-width:90vw;';
+      document.body.appendChild(el);
+      setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      var btns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+      }
+      render();
+    }
+
+    function openModal(title, bodyHtml, footHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-foot').innerHTML = footHtml || '<button class="btn btn-outline" onclick="closeModal()">Close</button>';
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+    function openConfirm(title, msg, cb) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-body').textContent = msg;
+      confirmCallback = cb;
+      document.getElementById('confirm-overlay').classList.add('open');
+    }
+
+    function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); confirmCallback = null; }
+
+    function confirmReset() {
+      openConfirm('Reset Data', 'Reset all timetables, subjects, teachers, exams, notices, and attendance back to default sample data?', function() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = getDefaultState();
+        ttSelectedClass = state.settings.classes[0];
+        ttSelectedTeacher = state.teachers[0] ? state.teachers[0].id : '';
+        autoGenerateTimetable(true);
+        updateHeader();
+        render();
+        showToast('Default sample data restored.');
+      });
+    }
+
+    function getExamAt(date, className, periodIndex) {
+      for (var i = 0; i < state.exams.length; i++) {
+        var e = state.exams[i];
+        if (e.date === date && e.className === className && Number(e.periodIndex) === Number(periodIndex)) return e;
+      }
+      return null;
+    }
+
+    function getSubAt(date, className, periodIndex) {
+      var key = className + '|' + periodIndex;
+      var subId = state.substitutions[date] ? state.substitutions[date][key] : null;
+      if (!subId || !findTeacher(subId) || getAttendanceStatus(date, subId) !== 'Present') return null;
+      var day = dayNameFromISO(date) === 'Sunday' ? 'Monday' : dayNameFromISO(date);
+      var row = state.timetable[day] && state.timetable[day][className];
+      var cell = row ? row[periodIndex] : null;
+      if (!cell || getAttendanceStatus(date, cell.teacherId) === 'Present') return null;
+      return subId;
+    }
+
+    function getAttendanceStatus(date, teacherId) {
+      if (state.attendance[date] && state.attendance[date][teacherId]) return state.attendance[date][teacherId];
+      return 'Present';
+    }
+
+    function autoGenerateTimetable(silent) {
+      var newTT = {};
+      var classes = state.settings.classes;
+
+      DAYS.forEach(function(day, dayIdx) {
+        newTT[day] = {};
+        var pCount = getPeriodsForDay(day);
+        classes.forEach(function(cls) { newTT[day][cls] = new Array(pCount).fill(null); });
+
+        var busy = [];
+        for (var bi = 0; bi < pCount; bi++) busy.push({});
+        var dailyCount = {};
+        state.teachers.forEach(function(t) { dailyCount[t.id] = 0; });
+
+        classes.forEach(function(cls, clsIdx) {
+          var classSubjs = subjectsForClass(cls);
+          if (!classSubjs.length) return;
+
+          var core = classSubjs.filter(function(s) { return s.category === 'core'; });
+          var lang = classSubjs.filter(function(s) { return s.category === 'lang'; });
+          var light = classSubjs.filter(function(s) { return s.category === 'light'; });
+          var ordered = core.concat(lang, light);
+          var rot = (dayIdx + clsIdx) % ordered.length;
+          var pool = ordered.slice(rot).concat(ordered.slice(0, rot));
+
+          for (var p = 0; p < pCount; p++) {
+            var preferred = pool[p % pool.length];
+            var candidates = [preferred].concat(pool.filter(function(s) { return s.id !== preferred.id; }));
+            var assigned = null;
+
+            for (var ci = 0; ci < candidates.length; ci++) {
+              var s = candidates[ci];
+              var eligible = state.teachers
+                .filter(function(t) {
+                  return t.subjectCodes && t.subjectCodes.indexOf(s.code) !== -1 &&
+                    !busy[p][t.id] && (dailyCount[t.id] < (t.maxPerDay || 6));
+                })
+                .sort(function(a, b) { return dailyCount[a.id] - dailyCount[b.id]; });
+              if (eligible.length > 0) {
+                var chosen = eligible[0];
+                busy[p][chosen.id] = true;
+                dailyCount[chosen.id]++;
+                assigned = { subjectId: s.id, teacherId: chosen.id };
+                break;
+              }
+            }
+
+            if (!assigned) {
+              var freeAny = state.teachers
+                .filter(function(t) { return !busy[p][t.id]; })
+                .sort(function(a, b) { return dailyCount[a.id] - dailyCount[b.id]; });
+              if (freeAny.length > 0) {
+                var ch2 = freeAny[0];
+                busy[p][ch2.id] = true;
+                dailyCount[ch2.id]++;
+                assigned = { subjectId: preferred.id, teacherId: ch2.id };
+              }
+            }
+            newTT[day][cls][p] = assigned;
+          }
+        });
+      });
+
+      state.timetable = newTT;
+      safeSave();
+      if (!silent) {
+        showToast('Generated clash-free timetable for all ' + classes.length + ' classes!');
+        render();
+      }
+    }
+
+    function formatWAPhone(raw) {
+      var digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 10) return '91' + digits;
+      return digits;
+    }
+
+    function buildTeacherWAMessage(teacherId, date) {
+      var t = findTeacher(teacherId);
+      if (!t) return '';
+      var dayName = dayNameFromISO(date);
+      var displayDay = (dayName === 'Sunday') ? 'Monday' : dayName;
+      var bell = getBellSchedule(getPeriodsForDay(displayDay));
+      var att = getAttendanceStatus(date, t.id);
+
+      var lines = [];
+      lines.push('*' + state.settings.schoolName + '*');
+      lines.push('Daily Timetable Reminder');
+      lines.push('Date: ' + date + ' (' + displayDay + ')');
+      lines.push('Teacher: ' + t.name);
+      lines.push('Status: ' + att);
+      lines.push('---------------------------');
+
+      var count = 0;
+      bell.forEach(function(b) {
+        var found = [];
+        state.settings.classes.forEach(function(cls) {
+          var row = (state.timetable[displayDay] && state.timetable[displayDay][cls]) ? state.timetable[displayDay][cls] : [];
+          var cell = row[b.index];
+          var subId = getSubAt(date, cls, b.index);
+          if (subId === t.id) {
+            var sSub = cell ? findSubject(cell.subjectId) : null;
+            var exSub = getExamAt(date, cls, b.index);
+            found.push(b.label + ' (' + b.start + '-' + b.end + '): ' + cls + ' - ' + (sSub ? sSub.code + ' ' + sSub.name : 'Free') + ' [SUBSTITUTE]' + (exSub ? ' [EXAM: ' + exSub.title + ']' : ''));
+          } else if (cell && cell.teacherId === t.id) {
+            var s = findSubject(cell.subjectId);
+            var ex = getExamAt(date, cls, b.index);
+            var note = subId ? ' [Covered by Sub]' : '';
+            found.push(b.label + ' (' + b.start + '-' + b.end + '): ' + cls + ' - ' + (s ? s.code + ' ' + s.name : 'Free') + note + (ex ? ' [EXAM: ' + ex.title + ']' : ''));
+          }
+        });
+        if (found.length) {
+          found.forEach(function(f) { lines.push(f); count++; });
+        }
+      });
+
+      if (count === 0) lines.push('No periods allotted today.');
+      lines.push('---------------------------');
+      lines.push('Total Allotted Slots: ' + count);
+      lines.push(state.settings.address + ' | #' + state.settings.phone);
+      return lines.join('\n');
+    }
+
+    function copyTextFallback(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); }
+      catch (e) { showToast('Copy failed. Please copy manually.'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyTeacherWA(teacherId) {
+      copyTextFallback(buildTeacherWAMessage(teacherId, todayISO()));
+    }
+
+    function sendTeacherWA(teacherId) {
+      var t = findTeacher(teacherId);
+      if (!t) return;
+      var phone = formatWAPhone(t.phone);
+      var msg = buildTeacherWAMessage(teacherId, todayISO());
+      waSentMap[teacherId] = true;
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+      var badge = document.getElementById('wa-sent-' + teacherId);
+      if (badge) badge.style.display = 'inline-block';
+    }
+
+    function openWhatsAppHub() {
+      var tdy = todayISO();
+      var html = '<p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Send pre-filled daily timetable reminders for <strong>' + escHtml(tdy) + '</strong> directly to each teacher on WhatsApp (+91 auto-prefixed for 10-digit numbers).</p>';
+      state.teachers.forEach(function(t) {
+        var phone = formatWAPhone(t.phone);
+        var msg = buildTeacherWAMessage(t.id, tdy);
+        var isSent = !!waSentMap[t.id];
+        html += '<div class="wa-card">' +
+          '<div class="wa-card-top">' +
+            '<div><strong>' + escHtml(t.name) + '</strong> <span style="font-size:0.78rem;color:var(--muted);">+' + escHtml(phone) + '</span> ' +
+              '<span id="wa-sent-' + t.id + '" class="badge badge-success" style="display:' + (isSent ? 'inline-block' : 'none') + ';">Opened</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="btn btn-sm btn-outline" onclick="copyTeacherWA(\'' + t.id + '\')">Copy Message</button>' +
+              '<button class="btn btn-sm btn-wa" onclick="sendTeacherWA(\'' + t.id + '\')">Send WhatsApp</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="wa-msg-preview">' + escHtml(msg) + '</div>' +
+        '</div>';
+      });
+      openModal('WhatsApp Reminders Hub - ' + tdy, html, '<button class="btn btn-outline" onclick="closeModal()">Close</button>');
+    }
+
+    function buildPortalUrl(mode, className, value) {
+      var base = window.location.origin + window.location.pathname;
+      var m = (mode === 'monthly') ? 'monthly' : 'daily';
+      var cls = className || state.settings.classes[0] || 'Pre-Nursery';
+      var q = 'portal=1&mode=' + encodeURIComponent(m) + '&class=' + encodeURIComponent(cls);
+      if (m === 'monthly') q += '&month=' + encodeURIComponent(value || todayISO().slice(0, 7));
+      else q += '&date=' + encodeURIComponent(value || todayISO());
+      var snap = encodeStateSnapshot();
+      return base + '?' + q + (snap ? '#s=' + encodeURIComponent(snap) : '');
+    }
+
+    function shareTimetableWhatsApp(mode, className, value) {
+      var url = buildPortalUrl(mode, className, value);
+      var label = mode === 'monthly' ? ('Monthly (' + (value || todayISO().slice(0, 7)) + ')') : ('Daily (' + (value || todayISO()) + ')');
+      var matching = (state.notices || []).filter(function(n) {
+        return n.className === 'All Classes' || n.className === className;
+      });
+      var alertLine = matching.length ? ('\n\nALERT: ' + matching[0].title + ' - ' + matching[0].message) : '';
+      var text = '*' + state.settings.schoolName + '*\n' +
+        className + ' - ' + label + ' Timetable (Read-Only):\n' + url + alertLine;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+
+    function updateShareModalPreview() {
+      var cls = document.getElementById('sp-class').value;
+      var mode = document.getElementById('sp-mode').value;
+      var dateInput = document.getElementById('sp-date');
+      var monthInput = document.getElementById('sp-month');
+      if (dateInput && monthInput) {
+        dateInput.style.display = (mode === 'daily') ? 'block' : 'none';
+        monthInput.style.display = (mode === 'monthly') ? 'block' : 'none';
+      }
+      var val = (mode === 'monthly') ? (monthInput ? monthInput.value : todayISO().slice(0, 7)) : (dateInput ? dateInput.value : todayISO());
+      var out = document.getElementById('sp-url');
+      if (out) out.value = buildPortalUrl(mode, cls, val);
+    }
+
+    function openSharePortalModal() {
+      var clsOpts = state.settings.classes.map(function(c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+      var defDate = todayISO();
+      var defMonth = defDate.slice(0, 7);
+      var html = '<p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Generate a read-only timetable link for students or teachers. They can switch Class and Daily/Monthly views without admin edit controls.</p>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label>Class</label><select id="sp-class" onchange="updateShareModalPreview()">' + clsOpts + '</select></div>' +
+          '<div class="form-group"><label>View Mode</label><select id="sp-mode" onchange="updateShareModalPreview()"><option value="daily">Daily</option><option value="monthly">Monthly</option></select></div>' +
+          '<div class="form-group"><label>Date / Month</label>' +
+            '<input type="date" id="sp-date" value="' + defDate + '" onchange="updateShareModalPreview()"/>' +
+            '<input type="month" id="sp-month" value="' + defMonth + '" style="display:none;" onchange="updateShareModalPreview()"/>' +
+          '</div>' +
+        '</div>' +
+        '<div class="form-group"><label>Shareable Read-Only URL</label><input type="text" id="sp-url" readonly value="' + escHtml(buildPortalUrl('daily', state.settings.classes[0], defDate)) + '"/></div>';
+      var foot = '<button class="btn btn-outline" onclick="copyTextFallback(document.getElementById(\'sp-url\').value)">Copy Link</button>' +
+        '<button class="btn btn-wa" onclick="var m=document.getElementById(\'sp-mode\').value;var c=document.getElementById(\'sp-class\').value;var v=m===\'monthly\'?document.getElementById(\'sp-month\').value:document.getElementById(\'sp-date\').value;shareTimetableWhatsApp(m,c,v);">Share on WhatsApp</button>' +
+        '<button class="btn btn-outline" onclick="closeModal()">Close</button>';
+      openModal('Share Read-Only Timetable Link', html, foot);
+    }
+
+    function openCellDetail(day, date, className, pIdx) {
+      var cell = (state.timetable[day] && state.timetable[day][className]) ? state.timetable[day][className][pIdx] : null;
+      var bell = getBellSchedule(getPeriodsForDay(day))[pIdx];
+      var exam = getExamAt(date, className, pIdx);
+      var subId = getSubAt(date, className, pIdx);
+
+      var subj = cell ? findSubject(cell.subjectId) : null;
+      var teacher = cell ? findTeacher(cell.teacherId) : null;
+      var subTeacher = subId ? findTeacher(subId) : null;
+      var att = teacher ? getAttendanceStatus(date, teacher.id) : '-';
+
+      var html = '<div style="margin-bottom:12px;">' +
+        '<span class="badge badge-navy">' + escHtml(className) + '</span> ' +
+        '<span class="badge badge-gold">' + escHtml(day) + ' - ' + (bell ? bell.label : 'P' + (pIdx + 1)) + '</span> ' +
+        (bell ? '<span style="font-size:0.8rem;color:var(--muted);margin-left:6px;">' + bell.start + ' - ' + bell.end + '</span>' : '') +
+      '</div>' +
+      '<p style="margin-bottom:8px;"><strong>Subject Code:</strong> ' + (subj ? escHtml(subj.code) : '-') + '</p>' +
+      '<p style="margin-bottom:8px;"><strong>Full Subject Name:</strong> ' + (subj ? escHtml(subj.name) : 'Free Period') + '</p>' +
+      '<p style="margin-bottom:8px;"><strong>Teacher:</strong> ' + (teacher ? escHtml(teacher.name) : 'None') + ' ' +
+        (teacher ? '<span class="badge ' + (att === 'Present' ? 'badge-success' : 'badge-danger') + '" style="margin-left:6px;">' + att + '</span>' : '') +
+      '</p>' +
+      (teacher ? '<p style="margin-bottom:8px;font-size:0.84rem;color:var(--muted);"><strong>Contact:</strong> ' + escHtml(teacher.phone) + (teacher.email ? ' - ' + escHtml(teacher.email) : '') + '</p>' : '');
+
+      if (subTeacher) {
+        html += '<div class="alert alert-danger" style="margin-top:10px;"><div><strong>Substitute Assigned:</strong> ' + escHtml(subTeacher.name) + ' (' + escHtml(subTeacher.phone) + ')</div></div>';
+      } else if (att !== 'Present' && teacher) {
+        html += '<div class="alert alert-danger" style="margin-top:10px;"><div><strong>Action Needed:</strong> ' + escHtml(teacher.name) + ' is <strong>' + att + '</strong> today.</div><button class="btn btn-sm btn-danger" onclick="closeModal(); subDate=\'' + date + '\'; switchTab(\'substitution\');">Find Substitute</button></div>';
+      }
+      if (exam) {
+        html += '<div class="alert alert-warning" style="margin-top:10px;"><div><strong>EXAM: ' + escHtml(exam.title) + '</strong><br/><span style="font-size:0.82rem;">' + escHtml(exam.note || '') + '</span></div></div>';
+      }
+
+      var foot = '';
+      if (teacher) foot += '<button class="btn btn-wa" onclick="sendTeacherWA(\'' + teacher.id + '\')">WhatsApp Teacher</button>';
+      foot += '<button class="btn btn-navy" onclick="closeModal(); openEditSlotModal(\'' + day + '\',\'' + escAttr(className) + '\',' + pIdx + ');">Edit Slot</button>' +
+              '<button class="btn btn-outline" onclick="closeModal()">Close</button>';
+      openModal(className + ' - Period ' + (pIdx + 1), html, foot);
+    }
+
+    function openEditSlotModal(day, className, pIdx) {
+      var cell = (state.timetable[day] && state.timetable[day][className]) ? state.timetable[day][className][pIdx] : null;
+      var validSubjs = subjectsForClass(className);
+      var subjOpts = validSubjs.map(function(s) {
+        return '<option value="' + s.id + '" ' + (cell && cell.subjectId === s.id ? 'selected' : '') + '>' + escHtml(s.code) + ' - ' + escHtml(s.name) + '</option>';
+      }).join('');
+      var teachOpts = state.teachers.map(function(t) {
+        return '<option value="' + t.id + '" ' + (cell && cell.teacherId === t.id ? 'selected' : '') + '>' + escHtml(t.name) + '</option>';
+      }).join('');
+
+      var html = '<p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Only subjects assigned to <strong>' + escHtml(className) + '</strong> are shown.</p>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Subject (' + escHtml(className) + ')</label><select id="edit-slot-subj"><option value="">-- Free Period --</option>' + subjOpts + '</select></div>' +
+        '<div class="form-group"><label>Teacher</label><select id="edit-slot-teach"><option value="">-- None --</option>' + teachOpts + '</select></div>';
+      var foot = '<button class="btn btn-outline" onclick="closeModal()">Cancel</button>' +
+        '<button class="btn btn-navy" onclick="saveSlotEdit(\'' + day + '\',\'' + escAttr(className) + '\',' + pIdx + ')">Save Slot</button>';
+      openModal('Edit ' + className + ' - ' + day + ' P' + (pIdx + 1), html, foot);
+    }
+
+    function saveSlotEdit(day, className, pIdx) {
+      var sid = document.getElementById('edit-slot-subj').value;
+      var tid = document.getElementById('edit-slot-teach').value;
+      if (!state.timetable[day]) state.timetable[day] = {};
+      if (!state.timetable[day][className]) state.timetable[day][className] = [];
+      state.timetable[day][className][pIdx] = (sid && tid) ? { subjectId: sid, teacherId: tid } : null;
+      safeSave();
+      closeModal();
+      showToast('Slot updated.');
+      render();
+    }
+
+    function openQuickAddSubjectModal(className) {
+      var html = '<div class="form-group" style="margin-bottom:10px;"><label>Short Code *</label><input type="text" id="qs-code" placeholder="e.g. COMP"/></div>' +
+        '<div class="form-group" style="margin-bottom:10px;"><label>Full Subject Name *</label><input type="text" id="qs-name" placeholder="e.g. Computer"/></div>' +
+        '<div class="form-group" style="margin-bottom:10px;"><label>Category</label><select id="qs-cat"><option value="core">Core</option><option value="lang">Language</option><option value="light">Activity / Light</option></select></div>' +
+        '<div class="form-group"><label>Target Periods / Week</label><input type="number" id="qs-target" min="1" max="10" value="3"/></div>';
+      var foot = '<button class="btn btn-outline" onclick="closeModal()">Cancel</button>' +
+        '<button class="btn btn-navy" onclick="saveQuickSubject(\'' + escAttr(className) + '\')">Add Subject</button>';
+      openModal('+ Add Subject to ' + className, html, foot);
+    }
+
+    function saveQuickSubject(className) {
+      var code = document.getElementById('qs-code').value.trim();
+      var name = document.getElementById('qs-name').value.trim();
+      var cat = document.getElementById('qs-cat').value;
+      var target = Number(document.getElementById('qs-target').value) || 3;
+      if (!code || !name) { showToast('Enter code and full name.'); return; }
+      state.subjects.push({ id: 'sub' + Date.now(), className: className, code: code, name: name, category: cat, weeklyTarget: target });
+      safeSave();
+      closeModal();
+      showToast('Added ' + code + ' to ' + className + '.');
+      render();
+    }
+
+    function jumpToClassTimetable(className) {
+      ttViewMode = 'class';
+      ttSelectedClass = className;
+      switchTab('timetable');
+    }
+
+    function render() {
+      var el = document.getElementById('tab-content');
+      if (!el) return;
+      if (currentTab === 'dashboard') el.innerHTML = renderDashboard();
+      else if (currentTab === 'timetable') el.innerHTML = renderTimetable();
+      else if (currentTab === 'exams') el.innerHTML = renderExams();
+      else if (currentTab === 'attendance') el.innerHTML = renderAttendance();
+      else if (currentTab === 'substitution') el.innerHTML = renderSubstitution();
+      else if (currentTab === 'workload') el.innerHTML = renderWorkload();
+      else if (currentTab === 'teachers') el.innerHTML = renderTeachers();
+      else if (currentTab === 'classes') el.innerHTML = renderClassesTab();
+      else if (currentTab === 'subjects') el.innerHTML = renderSubjects();
+      else if (currentTab === 'notices') el.innerHTML = renderNoticesTab();
+      else if (currentTab === 'setup') el.innerHTML = renderSetup();
+    }
+
+    function renderDashboard() {
+      var today = todayISO();
+      var dayName = dayNameFromISO(today);
+      var isSunday = dayName === 'Sunday';
+      var displayDay = isSunday ? 'Monday' : dayName;
+      var bell = getBellSchedule(getPeriodsForDay(displayDay));
+      var absentTeachers = state.teachers.filter(function(t) { return getAttendanceStatus(today, t.id) !== 'Present'; });
+      var todayExams = state.exams.filter(function(e) { return e.date === today; });
+
+      var html = '<div class="stats-grid">' +
+        '<div class="stat-box"><div class="stat-label">Classes Active</div><div class="stat-value">' + state.settings.classes.length + '</div></div>' +
+        '<div class="stat-box gold"><div class="stat-label">Total Teachers</div><div class="stat-value">' + state.teachers.length + '</div></div>' +
+        '<div class="stat-box ' + (absentTeachers.length ? 'danger' : 'success') + '"><div class="stat-label">Absent Today</div><div class="stat-value">' + absentTeachers.length + '</div></div>' +
+        '<div class="stat-box gold"><div class="stat-label">Exams / Tests Today</div><div class="stat-value">' + todayExams.length + '</div></div>' +
+      '</div>';
+
+      if (absentTeachers.length) {
+        html += '<div class="alert alert-danger"><div><strong>Absent Today (' + today + '):</strong> ' +
+          absentTeachers.map(function(t) { return escHtml(t.name) + ' (' + getAttendanceStatus(today, t.id) + ')'; }).join(', ') +
+          '</div><button class="btn btn-sm btn-danger" onclick="subDate=\'' + today + '\'; switchTab(\'substitution\');">Manage Substitution</button></div>';
+      } else {
+        html += '<div class="alert alert-success"><div><strong>All teachers are marked Present today (' + today + ').</strong></div><button class="btn btn-sm btn-outline" onclick="switchTab(\'attendance\')">View Attendance</button></div>';
+      }
+
+      html += '<div class="card"><div class="card-header">' +
+        '<div class="card-title">Live Timetable - ' + (isSunday ? 'Sunday (Monday Preview)' : dayName) + ' (' + today + ')</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button class="btn btn-sm btn-outline" onclick="openSharePortalModal()">Share Read-Only Portal</button>' +
+          '<button class="btn btn-sm btn-wa" onclick="openWhatsAppHub()">WhatsApp Reminders</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Class</th>' +
+      bell.map(function(b) { return '<th>' + b.label + '<br/><span style="font-weight:400;font-size:0.7rem;color:#dbeafe;">' + b.start + '</span></th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      state.settings.classes.map(function(cls) {
+        var row = (state.timetable[displayDay] && state.timetable[displayDay][cls]) ? state.timetable[displayDay][cls] : [];
+        return '<tr><td style="font-weight:700;color:var(--navy);white-space:nowrap;">' + escHtml(cls) + '</td>' +
+          bell.map(function(b) {
+            var cell = row[b.index];
+            var subj = cell ? findSubject(cell.subjectId) : null;
+            var teacher = cell ? findTeacher(cell.teacherId) : null;
+            var exam = getExamAt(today, cls, b.index);
+            var subId = getSubAt(today, cls, b.index);
+            var subT = subId ? findTeacher(subId) : null;
+            var att = teacher ? getAttendanceStatus(today, teacher.id) : 'Present';
+            var clsStyle = subj ? subj.category : '';
+            if (exam) clsStyle += ' exam';
+            else if (subT || att !== 'Present') clsStyle += ' sub';
+
+            return '<td><div class="tt-cell ' + clsStyle + '" onclick="openCellDetail(\'' + displayDay + '\',\'' + today + '\',\'' + escAttr(cls) + '\',' + b.index + ')">' +
+              (subj ? '<div class="tt-code">' + escHtml(subj.code) + '</div><div class="tt-subject">' + escHtml(subj.name) + '</div>' : '<div class="tt-subject">Free</div>') +
+              '<div class="tt-teacher">' + (subT ? 'Sub: ' + escHtml(subT.name) : (teacher ? escHtml(teacher.name) : '-')) + '</div>' +
+              (exam ? '<span class="badge badge-gold" style="margin-top:3px;">EXAM</span>' : '') +
+              ((!subT && att !== 'Present') ? '<span class="badge badge-danger" style="margin-top:3px;">ABSENT</span>' : '') +
+            '</div></td>';
+          }).join('') +
+        '</tr>';
+      }).join('') +
+      '</tbody></table></div></div>';
+      return html;
+    }
+
+    function renderTimetable() {
+      var controls = '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button class="btn btn-sm ' + (ttViewMode === 'class' ? 'btn-navy' : 'btn-outline') + '" onclick="ttViewMode=\'class\';render();">Class View</button>' +
+        '<button class="btn btn-sm ' + (ttViewMode === 'teacher' ? 'btn-navy' : 'btn-outline') + '" onclick="ttViewMode=\'teacher\';render();">Teacher View</button>' +
+        '<button class="btn btn-sm ' + (ttViewMode === 'master' ? 'btn-navy' : 'btn-outline') + '" onclick="ttViewMode=\'master\';render();">Master Day View</button>' +
+      '</div>';
+
+      var body = '';
+      var maxP = Number(state.settings.periodsPerDay) || 6;
+      if (ttViewMode === 'class') {
+        var clsOpts = state.settings.classes.map(function(c) { return '<option value="' + escHtml(c) + '" ' + (ttSelectedClass === c ? 'selected' : '') + '>' + escHtml(c) + '</option>'; }).join('');
+        var bell = getBellSchedule(maxP);
+        body = '<div style="margin-bottom:12px;"><label style="font-size:0.84rem;font-weight:600;margin-right:8px;">Class:</label><select onchange="ttSelectedClass=this.value;render();" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);">' + clsOpts + '</select></div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Day</th>' + bell.map(function(b) { return '<th>' + b.label + ' (' + b.start + ')</th>'; }).join('') + '</tr></thead><tbody>' +
+          DAYS.map(function(day) {
+            var pCount = getPeriodsForDay(day);
+            var row = (state.timetable[day] && state.timetable[day][ttSelectedClass]) ? state.timetable[day][ttSelectedClass] : [];
+            return '<tr><td style="font-weight:700;">' + day + (pCount < maxP ? ' <span class="badge badge-gold">Half-Day</span>' : '') + '</td>' +
+              bell.map(function(b) {
+                if (b.index >= pCount) return '<td style="color:#94a3b8;text-align:center;">-</td>';
+                var cell = row[b.index];
+                var subj = cell ? findSubject(cell.subjectId) : null;
+                var t = cell ? findTeacher(cell.teacherId) : null;
+                return '<td><div class="tt-cell ' + (subj ? subj.category : '') + '" onclick="openEditSlotModal(\'' + day + '\',\'' + escAttr(ttSelectedClass) + '\',' + b.index + ')">' +
+                  (subj ? '<div class="tt-code">' + escHtml(subj.code) + '</div><div class="tt-subject">' + escHtml(subj.name) + '</div>' : '<div class="tt-subject">Free</div>') +
+                  '<div class="tt-teacher">' + (t ? escHtml(t.name) : 'Tap to assign') + '</div></div></td>';
+              }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      } else if (ttViewMode === 'teacher') {
+        var tOpts = state.teachers.map(function(t) { return '<option value="' + t.id + '" ' + (ttSelectedTeacher === t.id ? 'selected' : '') + '>' + escHtml(t.name) + '</option>'; }).join('');
+        var bellT = getBellSchedule(maxP);
+        body = '<div style="margin-bottom:12px;"><label style="font-size:0.84rem;font-weight:600;margin-right:8px;">Teacher:</label><select onchange="ttSelectedTeacher=this.value;render();" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);">' + tOpts + '</select></div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Day</th>' + bellT.map(function(b) { return '<th>' + b.label + ' (' + b.start + ')</th>'; }).join('') + '</tr></thead><tbody>' +
+          DAYS.map(function(day) {
+            var pCount = getPeriodsForDay(day);
+            return '<tr><td style="font-weight:700;">' + day + '</td>' +
+              bellT.map(function(b) {
+                if (b.index >= pCount) return '<td style="color:#94a3b8;text-align:center;">-</td>';
+                var found = null;
+                state.settings.classes.forEach(function(c) {
+                  var cell = state.timetable[day] && state.timetable[day][c] ? state.timetable[day][c][b.index] : null;
+                  if (cell && cell.teacherId === ttSelectedTeacher) found = { cls: c, subj: findSubject(cell.subjectId) };
+                });
+                return '<td>' + (found ? '<div class="tt-cell core"><div class="tt-code">' + escHtml(found.cls) + '</div><div class="tt-subject">' + (found.subj ? escHtml(found.subj.code + ' - ' + found.subj.name) : '') + '</div></div>' : '<span style="color:#94a3b8;font-size:0.78rem;">Free</span>') + '</td>';
+              }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      } else {
+        var dayOpts = DAYS.map(function(d) { return '<option value="' + d + '" ' + (ttSelectedDay === d ? 'selected' : '') + '>' + d + '</option>'; }).join('');
+        var bellD = getBellSchedule(getPeriodsForDay(ttSelectedDay));
+        body = '<div style="margin-bottom:12px;"><label style="font-size:0.84rem;font-weight:600;margin-right:8px;">Day:</label><select onchange="ttSelectedDay=this.value;render();" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);">' + dayOpts + '</select></div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Class</th>' + bellD.map(function(b) { return '<th>' + b.label + ' (' + b.start + ')</th>'; }).join('') + '</tr></thead><tbody>' +
+          state.settings.classes.map(function(cls) {
+            var row = state.timetable[ttSelectedDay] && state.timetable[ttSelectedDay][cls] ? state.timetable[ttSelectedDay][cls] : [];
+            return '<tr><td style="font-weight:700;white-space:nowrap;">' + escHtml(cls) + '</td>' +
+              bellD.map(function(b) {
+                var cell = row[b.index];
+                var subj = cell ? findSubject(cell.subjectId) : null;
+                var t = cell ? findTeacher(cell.teacherId) : null;
+                return '<td><div class="tt-cell ' + (subj ? subj.category : '') + '" onclick="openEditSlotModal(\'' + ttSelectedDay + '\',\'' + escAttr(cls) + '\',' + b.index + ')">' +
+                  (subj ? '<div class="tt-code">' + escHtml(subj.code) + '</div><div class="tt-subject">' + escHtml(subj.name) + '</div>' : '<div class="tt-subject">Free</div>') +
+                  '<div class="tt-teacher">' + (t ? escHtml(t.name) : '-') + '</div></div></td>';
+              }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+
+      return '<div class="card"><div class="card-header"><div class="card-title">Master Timetable (Tap any cell to edit)</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + controls +
+          '<button class="btn btn-sm btn-wa" onclick="shareTimetableWhatsApp(\'daily\', ttSelectedClass, todayISO())">Share Daily</button>' +
+          '<button class="btn btn-sm btn-navy" onclick="shareTimetableWhatsApp(\'monthly\', ttSelectedClass, todayISO().slice(0,7))">Share Monthly</button>' +
+        '</div></div>' + body + '</div>';
+    }
+
+    function renderExams() {
+      var clsOpts = state.settings.classes.map(function(c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+      var pMax = Number(state.settings.periodsPerDay) || 6;
+      var pOpts = '';
+      for (var i = 0; i < pMax; i++) pOpts += '<option value="' + i + '">Period ' + (i + 1) + '</option>';
+
+      return '<div class="card"><div class="card-header"><div class="card-title">Schedule Exam or Class Test</div></div>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label>Date</label><input type="date" id="ex-date" value="' + todayISO() + '"/></div>' +
+          '<div class="form-group"><label>Class</label><select id="ex-class">' + clsOpts + '</select></div>' +
+          '<div class="form-group"><label>Period</label><select id="ex-period">' + pOpts + '</select></div>' +
+          '<div class="form-group"><label>Exam / Test Title</label><input type="text" id="ex-title" placeholder="e.g. Unit Test - MATHS"/></div>' +
+        '</div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Notes / Syllabus</label><input type="text" id="ex-note" placeholder="e.g. Chapters 1-3"/></div>' +
+        '<button class="btn btn-navy" onclick="addExam()">+ Add Exam / Test</button></div>' +
+        '<div class="card"><div class="card-header"><div class="card-title">Scheduled Exams &amp; Tests (' + state.exams.length + ')</div></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Class</th><th>Period</th><th>Title</th><th>Notes</th><th>Action</th></tr></thead><tbody>' +
+        (state.exams.length ? state.exams.map(function(e) {
+          return '<tr><td>' + e.date + '</td><td><span class="badge badge-navy">' + escHtml(e.className) + '</span></td><td>Period ' + (Number(e.periodIndex) + 1) + '</td><td style="font-weight:700;">' + escHtml(e.title) + '</td><td>' + escHtml(e.note || '-') + '</td><td><button class="btn btn-sm btn-danger" onclick="deleteExam(\'' + e.id + '\')">Delete</button></td></tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No exams scheduled.</td></tr>') +
+        '</tbody></table></div></div>';
+    }
+
+    function addExam() {
+      var date = document.getElementById('ex-date').value;
+      var cls = document.getElementById('ex-class').value;
+      var pIdx = Number(document.getElementById('ex-period').value);
+      var title = document.getElementById('ex-title').value.trim();
+      var note = document.getElementById('ex-note').value.trim();
+      if (!date || !title) { showToast('Enter date and exam title.'); return; }
+      state.exams.push({ id: 'ex' + Date.now(), date: date, className: cls, periodIndex: pIdx, title: title, note: note });
+      safeSave(); showToast('Exam scheduled.'); render();
+    }
+    function deleteExam(id) { state.exams = state.exams.filter(function(e) { return e.id !== id; }); safeSave(); render(); }
+
+    function attendanceRange(iso, mode) {
+      function fmt(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+      var d = new Date((iso || todayISO()) + 'T12:00:00');
+      var from, to;
+      if (mode === 'weekly') {
+        from = new Date(d); from.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        to = new Date(from); to.setDate(from.getDate() + 6);
+      } else {
+        from = new Date(d.getFullYear(), d.getMonth(), 1, 12);
+        to = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12);
+      }
+      return { from: fmt(from), to: fmt(to) };
+    }
+
+    function renderAttendance() {
+      var body = '';
+      if (attViewMode === 'daily') {
+        body = '<div style="margin-bottom:12px;"><label style="font-weight:600;font-size:0.84rem;margin-right:8px;">Date:</label><input type="date" value="' + attDate + '" onchange="attDate=this.value;render();" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;"/></div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Teacher Name</th><th>Contact</th><th>Status</th><th>Quick Mark</th></tr></thead><tbody>' +
+          state.teachers.map(function(t) {
+            var st = getAttendanceStatus(attDate, t.id);
+            var bCls = st === 'Present' ? 'badge-success' : (st === 'Absent' ? 'badge-danger' : 'badge-gold');
+            return '<tr><td style="font-weight:600;">' + escHtml(t.name) + '</td><td>' + escHtml(t.phone) + '</td><td><span class="badge ' + bCls + '">' + st + '</span></td>' +
+              '<td style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<button class="btn btn-sm ' + (st === 'Present' ? 'btn-success' : 'btn-outline') + '" onclick="setAtt(\'' + attDate + '\',\'' + t.id + '\',\'Present\')">Present</button>' +
+              '<button class="btn btn-sm ' + (st === 'Absent' ? 'btn-danger' : 'btn-outline') + '" onclick="setAtt(\'' + attDate + '\',\'' + t.id + '\',\'Absent\')">Absent</button>' +
+              '<button class="btn btn-sm ' + (st === 'Leave' ? 'btn-gold' : 'btn-outline') + '" onclick="setAtt(\'' + attDate + '\',\'' + t.id + '\',\'Leave\')">Leave</button></td></tr>';
+          }).join('') + '</tbody></table></div>';
+      } else {
+        var range = attendanceRange(attDate, attViewMode);
+        var dates = Object.keys(state.attendance).filter(function(d) { return d >= range.from && d <= range.to; }).sort();
+        body = '<div style="margin-bottom:12px;"><label style="font-weight:600;font-size:0.84rem;margin-right:8px;">' + (attViewMode === 'weekly' ? 'Week of:' : 'Month of:') + '</label><input type="date" value="' + attDate + '" onchange="if(this.value){attDate=this.value;render();}" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;"/></div>' +
+          '<p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">' + range.from + ' to ' + range.to + ' - ' + dates.length + ' recorded day(s).</p>' +
+          '<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Present</th><th>Absent</th><th>Leave</th><th>Attendance %</th></tr></thead><tbody>' +
+          state.teachers.map(function(t) {
+            var p = 0, a = 0, l = 0;
+            dates.forEach(function(d) {
+              var s = state.attendance[d][t.id] || 'Present';
+              if (s === 'Present') p++; else if (s === 'Absent') a++; else l++;
+            });
+            var pct = dates.length ? Math.round((p / dates.length) * 100) : null;
+            return '<tr><td style="font-weight:600;">' + escHtml(t.name) + '</td><td>' + p + '</td><td style="color:var(--danger);font-weight:700;">' + a + '</td><td>' + l + '</td><td>' + (pct === null ? '-' : '<span class="badge ' + (pct >= 80 ? 'badge-success' : 'badge-danger') + '">' + pct + '%</span>') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+      return '<div class="card"><div class="card-header"><div class="card-title">Teacher Attendance</div>' +
+        '<div style="display:flex;gap:6px;">' +
+        '<button class="btn btn-sm ' + (attViewMode === 'daily' ? 'btn-navy' : 'btn-outline') + '" onclick="attViewMode=\'daily\';render();">Daily</button>' +
+        '<button class="btn btn-sm ' + (attViewMode === 'weekly' ? 'btn-navy' : 'btn-outline') + '" onclick="attViewMode=\'weekly\';render();">Weekly</button>' +
+        '<button class="btn btn-sm ' + (attViewMode === 'monthly' ? 'btn-navy' : 'btn-outline') + '" onclick="attViewMode=\'monthly\';render();">Monthly</button>' +
+        '</div></div>' + body + '</div>';
+    }
+    function setAtt(date, tid, status) {
+      if (!state.attendance[date]) state.attendance[date] = {};
+      state.attendance[date][tid] = status;
+      safeSave(); render();
+    }
+
+    function renderSubstitution() {
+      var dayName = dayNameFromISO(subDate);
+      var displayDay = dayName === 'Sunday' ? 'Monday' : dayName;
+      var absent = state.teachers.filter(function(t) { return getAttendanceStatus(subDate, t.id) !== 'Present'; });
+      var bell = getBellSchedule(getPeriodsForDay(displayDay));
+      var rows = [];
+
+      absent.forEach(function(absT) {
+        state.settings.classes.forEach(function(cls) {
+          var dayRow = state.timetable[displayDay] && state.timetable[displayDay][cls] ? state.timetable[displayDay][cls] : [];
+          dayRow.forEach(function(cell, pIdx) {
+            if (cell && cell.teacherId === absT.id) {
+              var busySet = {};
+              state.settings.classes.forEach(function(c2) {
+                var cc = state.timetable[displayDay] && state.timetable[displayDay][c2] ? state.timetable[displayDay][c2][pIdx] : null;
+                if (cc) busySet[cc.teacherId] = true;
+              });
+              state.settings.classes.forEach(function(c2) {
+                if (c2 === cls) return;
+                var other = getSubAt(subDate, c2, pIdx);
+                if (other) busySet[other] = true;
+              });
+              var freeTeachers = state.teachers.filter(function(t) {
+                return t.id !== absT.id && getAttendanceStatus(subDate, t.id) === 'Present' && !busySet[t.id];
+              });
+              rows.push({ absT: absT, cls: cls, pIdx: pIdx, cell: cell, freeTeachers: freeTeachers });
+            }
+          });
+        });
+      });
+
+      return '<div class="card"><div class="card-header"><div class="card-title">Substitution Assignment</div>' +
+        '<input type="date" value="' + subDate + '" onchange="subDate=this.value;render();" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;"/></div>' +
+        (!absent.length ? '<div class="alert alert-success">No teachers absent on ' + subDate + '.</div>' :
+          '<div class="table-wrap"><table><thead><tr><th>Class</th><th>Period</th><th>Subject</th><th>Absent Teacher</th><th>Assign Substitute</th></tr></thead><tbody>' +
+          rows.map(function(r) {
+            var subj = findSubject(r.cell.subjectId);
+            var curSub = getSubAt(subDate, r.cls, r.pIdx) || '';
+            var opts = r.freeTeachers.map(function(ft) {
+              var match = (subj && ft.subjectCodes && ft.subjectCodes.indexOf(subj.code) !== -1) ? ' *' : '';
+              return '<option value="' + ft.id + '" ' + (curSub === ft.id ? 'selected' : '') + '>' + escHtml(ft.name) + match + '</option>';
+            }).join('');
+            return '<tr><td style="font-weight:700;">' + escHtml(r.cls) + '</td><td>P' + (r.pIdx + 1) + ' (' + (bell[r.pIdx] ? bell[r.pIdx].start : '') + ')</td>' +
+              '<td>' + (subj ? escHtml(subj.code + ' - ' + subj.name) : '') + '</td><td style="color:var(--danger);">' + escHtml(r.absT.name) + '</td>' +
+              '<td><select onchange="assignSub(\'' + subDate + '\',\'' + escAttr(r.cls) + '\',' + r.pIdx + ',this.value)" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;"><option value="">-- Select Substitute --</option>' + opts + '</select></td></tr>';
+          }).join('') + '</tbody></table></div>') + '</div>';
+    }
+    function assignSub(date, cls, pIdx, subId) {
+      if (!state.substitutions[date]) state.substitutions[date] = {};
+      var key = cls + '|' + pIdx;
+      if (subId) state.substitutions[date][key] = subId; else delete state.substitutions[date][key];
+      safeSave(); showToast('Substitute updated.'); render();
+    }
+
+    function renderWorkload() {
+      var mult = workloadHorizon === 'daily' ? (1 / 6) : workloadHorizon === 'weekly' ? 1 : workloadHorizon === 'monthly' ? 4.33 : 42;
+      var label = workloadHorizon === 'daily' ? 'Avg / Day' : workloadHorizon === 'weekly' ? 'Slots / Week' : workloadHorizon === 'monthly' ? 'Est. / Month' : 'Est. / Year';
+      return '<div class="card"><div class="card-header"><div class="card-title">Teacher Slot Tracker</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button class="btn btn-sm ' + (workloadHorizon === 'daily' ? 'btn-navy' : 'btn-outline') + '" onclick="workloadHorizon=\'daily\';render();">Daily</button>' +
+        '<button class="btn btn-sm ' + (workloadHorizon === 'weekly' ? 'btn-navy' : 'btn-outline') + '" onclick="workloadHorizon=\'weekly\';render();">Weekly</button>' +
+        '<button class="btn btn-sm ' + (workloadHorizon === 'monthly' ? 'btn-navy' : 'btn-outline') + '" onclick="workloadHorizon=\'monthly\';render();">Monthly</button>' +
+        '<button class="btn btn-sm ' + (workloadHorizon === 'yearly' ? 'btn-navy' : 'btn-outline') + '" onclick="workloadHorizon=\'yearly\';render();">Yearly</button>' +
+        '</div></div><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Weekly Slots</th><th>' + label + '</th><th>Utilization</th></tr></thead><tbody>' +
+        state.teachers.map(function(t) {
+          var w = 0;
+          DAYS.forEach(function(d) {
+            state.settings.classes.forEach(function(c) {
+              var row = state.timetable[d] && state.timetable[d][c] ? state.timetable[d][c] : [];
+              row.forEach(function(cell) { if (cell && cell.teacherId === t.id) w++; });
+            });
+          });
+          var maxW = (t.maxPerDay || 6) * 6;
+          var pct = Math.min(100, Math.round((w / maxW) * 100));
+          return '<tr><td style="font-weight:700;">' + escHtml(t.name) + '</td><td>' + w + ' / ' + maxW + '</td>' +
+            '<td style="font-weight:800;color:var(--navy);">' + (w * mult).toFixed(workloadHorizon === 'daily' ? 1 : 0) + '</td>' +
+            '<td style="min-width:130px;"><span style="font-size:0.74rem;font-weight:600;">' + pct + '%</span><div class="bar-bg"><div class="bar-fill ' + (pct > 85 ? 'high' : (pct > 65 ? 'mid' : '')) + '" style="width:' + pct + '%;"></div></div></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+
+    function renderTeachers() {
+      var et = editTeacherId ? findTeacher(editTeacherId) : null;
+      var codes = allUniqueCodes();
+      return '<div class="card"><div class="card-header"><div class="card-title">' + (et ? 'Edit Teacher' : 'Add Teacher') + '</div></div>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label>Name *</label><input type="text" id="t-name" value="' + (et ? escHtml(et.name) : '') + '"/></div>' +
+          '<div class="form-group"><label>Gender</label><select id="t-gender"><option value="Female" ' + (et && et.gender === 'Female' ? 'selected' : '') + '>Female</option><option value="Male" ' + (et && et.gender === 'Male' ? 'selected' : '') + '>Male</option></select></div>' +
+          '<div class="form-group"><label>Phone *</label><input type="text" id="t-phone" value="' + (et ? escHtml(et.phone) : '') + '"/></div>' +
+          '<div class="form-group"><label>Email</label><input type="email" id="t-email" value="' + (et ? escHtml(et.email || '') : '') + '"/></div>' +
+          '<div class="form-group"><label>Address</label><input type="text" id="t-address" value="' + (et ? escHtml(et.address || '') : '') + '"/></div>' +
+          '<div class="form-group"><label>Max Periods / Day</label><input type="number" id="t-max" min="1" max="8" value="' + (et ? et.maxPerDay : 6) + '"/></div>' +
+        '</div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Subject Codes Can Teach</label><div class="check-grid">' +
+        codes.map(function(code) {
+          var chk = (et && et.subjectCodes && et.subjectCodes.indexOf(code) !== -1) ? 'checked' : '';
+          return '<label class="check-pill"><input type="checkbox" class="t-code-cb" value="' + escHtml(code) + '" ' + chk + '/> ' + escHtml(code) + '</label>';
+        }).join('') + '</div></div>' +
+        '<div style="display:flex;gap:8px;"><button class="btn btn-navy" onclick="saveTeacher()">' + (et ? 'Update Teacher' : '+ Add Teacher') + '</button>' +
+        (et ? '<button class="btn btn-outline" onclick="editTeacherId=null;render();">Cancel</button>' : '') + '</div></div>' +
+        '<div class="card"><div class="card-header"><div class="card-title">Faculty Directory (' + state.teachers.length + ')</div>' +
+        '<button class="btn btn-sm btn-wa" onclick="openWhatsAppHub()">Remind All on WhatsApp</button></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Subject Codes</th><th>Max/Day</th><th>Actions</th></tr></thead><tbody>' +
+        state.teachers.map(function(t) {
+          return '<tr><td style="font-weight:700;">' + escHtml(t.name) + '</td><td>' + escHtml(t.phone) + '</td>' +
+            '<td>' + (t.subjectCodes || []).map(function(c) { return '<span class="badge badge-navy" style="margin:1px;">' + escHtml(c) + '</span>'; }).join(' ') + '</td>' +
+            '<td>' + t.maxPerDay + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button class="btn btn-sm btn-wa" onclick="sendTeacherWA(\'' + t.id + '\')">WA</button> ' +
+              '<button class="btn btn-sm btn-outline" onclick="editTeacherId=\'' + t.id + '\';render();">Edit</button> ' +
+              '<button class="btn btn-sm btn-danger" onclick="deleteTeacher(\'' + t.id + '\')">Delete</button>' +
+            '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+
+    function saveTeacher() {
+      var name = document.getElementById('t-name').value.trim();
+      var gender = document.getElementById('t-gender').value;
+      var phone = document.getElementById('t-phone').value.trim();
+      var email = document.getElementById('t-email').value.trim();
+      var address = document.getElementById('t-address').value.trim();
+      var maxPerDay = Number(document.getElementById('t-max').value) || 6;
+      var cbs = document.querySelectorAll('.t-code-cb:checked');
+      var subjectCodes = [];
+      for (var i = 0; i < cbs.length; i++) subjectCodes.push(cbs[i].value);
+      if (!name || !phone || !subjectCodes.length) { showToast('Enter name, phone, and at least one subject code.'); return; }
+      if (editTeacherId) {
+        var idx = -1;
+        for (var j = 0; j < state.teachers.length; j++) { if (state.teachers[j].id === editTeacherId) idx = j; }
+        if (idx >= 0) {
+          state.teachers[idx].name = name;
+          state.teachers[idx].gender = gender;
+          state.teachers[idx].phone = phone;
+          state.teachers[idx].email = email;
+          state.teachers[idx].address = address;
+          state.teachers[idx].maxPerDay = maxPerDay;
+          state.teachers[idx].subjectCodes = subjectCodes;
+        }
+        editTeacherId = null; showToast('Teacher updated.');
+      } else {
+        state.teachers.push({ id: 't' + Date.now(), name: name, gender: gender, phone: phone, email: email, address: address, maxPerDay: maxPerDay, subjectCodes: subjectCodes });
+        showToast('Teacher added.');
+      }
+      safeSave(); render();
+    }
+
+    function deleteTeacher(id) {
+      openConfirm('Delete Teacher', 'Remove this teacher and clear their assigned slots?', function() {
+        state.teachers = state.teachers.filter(function(t) { return t.id !== id; });
+        DAYS.forEach(function(d) {
+          state.settings.classes.forEach(function(c) {
+            if (state.timetable[d] && state.timetable[d][c]) {
+              state.timetable[d][c] = state.timetable[d][c].map(function(cell) { return (cell && cell.teacherId === id) ? null : cell; });
+            }
+          });
+        });
+        safeSave(); render();
+      });
+    }
+
+    function renderClassesTab() {
+      var cards = state.settings.classes.map(function(cls) {
+        var list = subjectsForClass(cls);
+        var itemsHtml = list.length ? list.map(function(s) {
+          return '<div class="subj-list-item ' + s.category + '">' +
+            '<div><strong style="color:var(--navy);">' + escHtml(s.code) + '</strong> - ' + escHtml(s.name) + ' <span style="color:var(--muted);font-size:0.7rem;">(' + s.weeklyTarget + '/wk)</span></div>' +
+            '<button class="subj-rm-btn" title="Remove subject" onclick="deleteSubject(\'' + s.id + '\')">&times;</button>' +
+          '</div>';
+        }).join('') : '<p style="font-size:0.8rem;color:var(--muted);">No subjects assigned yet.</p>';
+
+        return '<div class="class-card">' +
+          '<div>' +
+            '<div class="class-card-head">' +
+              '<div class="class-card-title">' + escHtml(cls) + '</div>' +
+              '<span class="badge badge-navy">' + list.length + ' Subjects</span>' +
+            '</div>' +
+            itemsHtml +
+          '</div>' +
+          '<div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">' +
+            '<button class="btn btn-sm btn-navy" style="flex:1;" onclick="openQuickAddSubjectModal(\'' + escAttr(cls) + '\')">+ Add Subject</button>' +
+            '<button class="btn btn-sm btn-outline" onclick="jumpToClassTimetable(\'' + escAttr(cls) + '\')">View Timetable</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="card"><div class="card-header"><div class="card-title">Classes &amp; Available Subjects (' + state.settings.classes.length + ' Classes)</div>' +
+        '<span style="font-size:0.8rem;color:var(--muted);">Add or remove subjects per class.</span></div>' +
+        '<div class="classes-grid">' + cards + '</div></div>';
+    }
+
+    function renderSubjects() {
+      var clsOpts = state.settings.classes.map(function(c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+      var filterOpts = '<option value="ALL" ' + (subjectFilterClass === 'ALL' ? 'selected' : '') + '>All Classes</option>' +
+        state.settings.classes.map(function(c) { return '<option value="' + escHtml(c) + '" ' + (subjectFilterClass === c ? 'selected' : '') + '>' + escHtml(c) + '</option>'; }).join('');
+      var list = subjectFilterClass === 'ALL' ? state.subjects : state.subjects.filter(function(s) { return s.className === subjectFilterClass; });
+
+      return '<div class="card"><div class="card-header"><div class="card-title">Add Class-Specific Subject</div></div>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label>Class</label><select id="s-class">' + clsOpts + '</select></div>' +
+          '<div class="form-group"><label>Short Code</label><input type="text" id="s-code" placeholder="e.g. ENG/GR"/></div>' +
+          '<div class="form-group"><label>Full Subject Name</label><input type="text" id="s-name" placeholder="e.g. English / Grammar"/></div>' +
+          '<div class="form-group"><label>Category</label><select id="s-cat"><option value="core">Core</option><option value="lang">Language</option><option value="light">Activity / Light</option></select></div>' +
+          '<div class="form-group"><label>Target Periods / Week</label><input type="number" id="s-target" min="1" max="10" value="4"/></div>' +
+        '</div><button class="btn btn-navy" onclick="addSubject()">+ Add Subject</button></div>' +
+        '<div class="card"><div class="card-header"><div class="card-title">Subjects (' + list.length + ')</div>' +
+        '<select onchange="subjectFilterClass=this.value;render();" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;">' + filterOpts + '</select></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Class</th><th>Code</th><th>Full Name</th><th>Category</th><th>Weekly Target</th><th>Action</th></tr></thead><tbody>' +
+        list.map(function(s) {
+          return '<tr><td><span class="badge badge-navy">' + escHtml(s.className) + '</span></td><td style="font-weight:800;color:var(--navy);">' + escHtml(s.code) + '</td><td>' + escHtml(s.name) + '</td><td>' + s.category + '</td><td>' + s.weeklyTarget + '</td><td><button class="btn btn-sm btn-danger" onclick="deleteSubject(\'' + s.id + '\')">Delete</button></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+
+    function addSubject() {
+      var className = document.getElementById('s-class').value;
+      var code = document.getElementById('s-code').value.trim();
+      var name = document.getElementById('s-name').value.trim();
+      var category = document.getElementById('s-cat').value;
+      var weeklyTarget = Number(document.getElementById('s-target').value) || 4;
+      if (!code || !name) { showToast('Enter subject code and full name.'); return; }
+      state.subjects.push({ id: 'sub' + Date.now(), className: className, code: code, name: name, category: category, weeklyTarget: weeklyTarget });
+      safeSave(); showToast('Subject added to ' + className + '.'); render();
+    }
+
+    function deleteSubject(id) {
+      state.subjects = state.subjects.filter(function(s) { return s.id !== id; });
+      safeSave(); render();
+    }
+
+    function renderNoticesTab() {
+      var list = state.notices || [];
+      var clsOpts = '<option value="All Classes">All Classes</option>' +
+        state.settings.classes.map(function(c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+
+      return '<div class="card"><div class="card-header"><div class="card-title">Post Emergency Notice or Alert</div></div>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label>Title *</label><input type="text" id="nt-title" placeholder="e.g. Heavy Rain / School Closed"/></div>' +
+          '<div class="form-group"><label>Severity</label><select id="nt-level"><option value="Emergency">Emergency</option><option value="Exam Alert">Exam Alert</option><option value="Info">Info</option></select></div>' +
+          '<div class="form-group"><label>Target Class</label><select id="nt-class">' + clsOpts + '</select></div>' +
+          '<div class="form-group"><label>Date</label><input type="date" id="nt-date" value="' + todayISO() + '"/></div>' +
+        '</div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Message *</label><input type="text" id="nt-msg" placeholder="Details for students and teachers..."/></div>' +
+        '<button class="btn btn-danger" onclick="addNotice()">Post Notice / Alert</button></div>' +
+        '<div class="card"><div class="card-header"><div class="card-title">Active Notices (' + list.length + ')</div></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Level</th><th>Class</th><th>Notice</th><th>Actions</th></tr></thead><tbody>' +
+        (list.length ? list.map(function(n) {
+          var bCls = n.level === 'Emergency' ? 'badge-danger' : (n.level === 'Exam Alert' ? 'badge-gold' : 'badge-navy');
+          return '<tr><td>' + n.date + '</td><td><span class="badge ' + bCls + '">' + escHtml(n.level) + '</span></td>' +
+            '<td>' + escHtml(n.className) + '</td><td><strong>' + escHtml(n.title) + '</strong><br/>' + escHtml(n.message) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button class="btn btn-sm btn-wa" onclick="shareNoticeWhatsApp(\'' + n.id + '\')">WA</button> ' +
+              '<button class="btn btn-sm btn-danger" onclick="deleteNotice(\'' + n.id + '\')">Delete</button>' +
+            '</td></tr>';
+        }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No notices posted.</td></tr>') +
+        '</tbody></table></div></div>';
+    }
+
+    function addNotice() {
+      var title = document.getElementById('nt-title').value.trim();
+      var level = document.getElementById('nt-level').value;
+      var className = document.getElementById('nt-class').value;
+      var date = document.getElementById('nt-date').value || todayISO();
+      var message = document.getElementById('nt-msg').value.trim();
+      if (!title || !message) { showToast('Enter notice title and message.'); return; }
+      state.notices = state.notices || [];
+      state.notices.unshift({ id: 'nt_' + Date.now(), title: title, level: level, className: className, date: date, message: message });
+      safeSave(); showToast('Notice posted.'); render();
+    }
+
+    function deleteNotice(id) {
+      state.notices = (state.notices || []).filter(function(n) { return n.id !== id; });
+      safeSave(); render();
+    }
+
+    function shareNoticeWhatsApp(id) {
+      var n = (state.notices || []).filter(function(x) { return x.id === id; })[0];
+      if (!n) return;
+      var targetCls = n.className === 'All Classes' ? (state.settings.classes[0] || 'Pre-Nursery') : n.className;
+      var text = '*' + state.settings.schoolName + '*\n[' + n.level.toUpperCase() + '] ' + n.title +
+        '\nClass: ' + n.className + ' | Date: ' + n.date + '\n\n' + n.message +
+        '\n\nView Read-Only Timetable:\n' + buildPortalUrl('daily', targetCls, n.date);
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+
+    function renderReadOnlyPortal() {
+      var nav = document.querySelector('.nav-wrap');
+      var hdrAct = document.querySelector('.header-actions');
+      var foot = document.querySelector('.app-footer');
+      if (nav) nav.style.display = 'none';
+      if (foot) foot.style.display = 'none';
+      if (hdrAct) {
+        hdrAct.innerHTML = '<span class="badge badge-gold" style="font-size:0.75rem;padding:6px 12px;">READ-ONLY VIEW</span>';
+      }
+
+      var clsOpts = state.settings.classes.map(function(c) {
+        return '<option value="' + escHtml(c) + '" ' + (portalClass === c ? 'selected' : '') + '>' + escHtml(c) + '</option>';
+      }).join('');
+
+      var matchingNotices = (state.notices || []).filter(function(n) {
+        return n.className === 'All Classes' || n.className === portalClass;
+      });
+      var noticesHtml = matchingNotices.map(function(n) {
+        var borderCol = n.level === 'Emergency' ? '#dc2626' : (n.level === 'Exam Alert' ? '#d97706' : '#0b3b8c');
+        var bgCol = n.level === 'Emergency' ? '#fef2f2' : (n.level === 'Exam Alert' ? '#fffbeb' : '#eff6ff');
+        return '<div style="border:1px solid ' + borderCol + ';border-left:5px solid ' + borderCol + ';background:' + bgCol + ';border-radius:8px;padding:10px 14px;margin-bottom:10px;">' +
+          '<strong>[' + escHtml(n.level) + '] ' + escHtml(n.title) + '</strong> <span style="font-size:0.75rem;color:var(--muted);">(' + n.date + ' - ' + escHtml(n.className) + ')</span>' +
+          '<div style="font-size:0.84rem;margin-top:3px;">' + escHtml(n.message) + '</div></div>';
+      }).join('');
+
+      var controlsHtml = '<div class="card"><div class="form-grid" style="margin-bottom:0;">' +
+        '<div class="form-group"><label>Select Class</label><select onchange="portalClass=this.value;renderReadOnlyPortal();">' + clsOpts + '</select></div>' +
+        '<div class="form-group"><label>View Mode</label><select onchange="portalMode=this.value;renderReadOnlyPortal();"><option value="daily" ' + (portalMode === 'daily' ? 'selected' : '') + '>Daily Timetable</option><option value="monthly" ' + (portalMode === 'monthly' ? 'selected' : '') + '>Monthly Timetable</option></select></div>' +
+        (portalMode === 'daily'
+          ? '<div class="form-group"><label>Date</label><input type="date" value="' + portalDate + '" onchange="if(this.value){portalDate=this.value;renderReadOnlyPortal();}"/></div>'
+          : '<div class="form-group"><label>Month</label><input type="month" value="' + portalMonth + '" onchange="if(this.value){portalMonth=this.value;renderReadOnlyPortal();}"/></div>') +
+      '</div></div>';
+
+      var scheduleHtml = '';
+      if (portalMode === 'daily') {
+        var dName = dayNameFromISO(portalDate);
+        if (dName === 'Sunday') {
+          scheduleHtml = '<div class="card"><div class="alert alert-warning" style="margin-bottom:0;">Sunday - No regular classes scheduled.</div></div>';
+        } else {
+          var bell = getBellSchedule(getPeriodsForDay(dName));
+          var row = (state.timetable[dName] && state.timetable[dName][portalClass]) ? state.timetable[dName][portalClass] : [];
+          scheduleHtml = '<div class="card"><div class="card-header"><div class="card-title">' + escHtml(portalClass) + ' - ' + dName + ' (' + portalDate + ')</div><span class="badge badge-navy">Read-Only</span></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>Period</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Exam / Status</th></tr></thead><tbody>' +
+            bell.map(function(b) {
+              var cell = row[b.index];
+              var subj = cell ? findSubject(cell.subjectId) : null;
+              var t = cell ? findTeacher(cell.teacherId) : null;
+              var subId = getSubAt(portalDate, portalClass, b.index);
+              var subT = subId ? findTeacher(subId) : null;
+              var att = t ? getAttendanceStatus(portalDate, t.id) : 'Present';
+              var exam = getExamAt(portalDate, portalClass, b.index);
+              var statusHtml = exam ? ('<span class="badge badge-gold">EXAM: ' + escHtml(exam.title) + '</span>' + (exam.note ? '<div style="font-size:0.74rem;color:var(--muted);">' + escHtml(exam.note) + '</div>' : '')) : '';
+              if (subT) statusHtml += ' <span class="badge badge-success">Sub: ' + escHtml(subT.name) + '</span>';
+              else if (t && att !== 'Present') statusHtml += ' <span class="badge badge-danger">ABSENT</span>';
+              if (!statusHtml) statusHtml = '-';
+
+              return '<tr><td><strong>' + b.label + '</strong></td><td>' + b.start + ' - ' + b.end + '</td>' +
+                '<td>' + (subj ? '<strong>' + escHtml(subj.code) + '</strong> - ' + escHtml(subj.name) : 'Free') + '</td>' +
+                '<td>' + (subT ? escHtml(subT.name) + ' (Sub)' : (t ? escHtml(t.name) : '-')) + '</td>' +
+                '<td>' + statusHtml + '</td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+        }
+      } else {
+        var parts = (portalMonth || todayISO().slice(0, 7)).split('-');
+        var yr = Number(parts[0]);
+        var mo = Number(parts[1]);
+        var daysInMonth = new Date(yr, mo, 0).getDate();
+        var rowsHtml = '';
+        for (var d = 1; d <= daysInMonth; d++) {
+          var iso = yr + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          var dn = dayNameFromISO(iso);
+          if (dn === 'Sunday') continue;
+          var pCount = getPeriodsForDay(dn);
+          var bellM = getBellSchedule(pCount);
+          var rowM = (state.timetable[dn] && state.timetable[dn][portalClass]) ? state.timetable[dn][portalClass] : [];
+          var summary = bellM.map(function(b) {
+            var c = rowM[b.index];
+            var s = c ? findSubject(c.subjectId) : null;
+            var tc = c ? findTeacher(c.teacherId) : null;
+            return '<div style="font-size:0.75rem;margin-bottom:2px;"><strong>' + b.label + ':</strong> ' + (s ? escHtml(s.code) : 'Free') + (tc ? ' (' + escHtml(tc.name) + ')' : '') + '</div>';
+          }).join('');
+          var dayExams = state.exams.filter(function(e) { return e.date === iso && e.className === portalClass; });
+          var exHtml = dayExams.length ? dayExams.map(function(e) {
+            return '<span class="badge badge-gold" style="display:inline-block;margin:2px 0;">P' + (Number(e.periodIndex) + 1) + ': ' + escHtml(e.title) + '</span>';
+          }).join('<br/>') : '-';
+          rowsHtml += '<tr><td style="white-space:nowrap;"><strong>' + iso + '</strong><br/><span style="font-size:0.74rem;color:var(--muted);">' + dn + '</span></td><td>' + summary + '</td><td>' + exHtml + '</td></tr>';
+        }
+        scheduleHtml = '<div class="card"><div class="card-header"><div class="card-title">' + escHtml(portalClass) + ' - Monthly Timetable (' + portalMonth + ')</div><span class="badge badge-navy">Read-Only</span></div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Periods &amp; Teachers</th><th>Exams / Tests</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div>';
+      }
+
+      document.getElementById('tab-content').innerHTML = noticesHtml + controlsHtml + scheduleHtml;
+    }
+
+    function renderSetup() {
+      var st = state.settings;
+      var bell = getBellSchedule(st.periodsPerDay);
+      return '<div class="card"><div class="card-header"><div class="card-title">School Profile &amp; Bell Schedule</div></div>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label>School Name</label><input type="text" id="cfg-name" value="' + escHtml(st.schoolName) + '"/></div>' +
+          '<div class="form-group"><label>Tagline</label><input type="text" id="cfg-tag" value="' + escHtml(st.tagline) + '"/></div>' +
+          '<div class="form-group"><label>Address</label><input type="text" id="cfg-addr" value="' + escHtml(st.address) + '"/></div>' +
+          '<div class="form-group"><label>Phone</label><input type="text" id="cfg-phone" value="' + escHtml(st.phone) + '"/></div>' +
+          '<div class="form-group"><label>Cloud Sync JSON URL (Optional)</label><input type="text" id="cfg-cloud" placeholder="https://...firebaseio.com/nest.json" value="' + escHtml(st.cloudSyncUrl || '') + '"/></div>' +
+          '<div class="form-group"><label>Period Duration (min)</label><input type="number" id="cfg-dur" min="20" max="90" value="' + st.periodDuration + '"/></div>' +
+          '<div class="form-group"><label>Periods / Day (Mon-Fri)</label><input type="number" id="cfg-ppd" min="4" max="9" value="' + st.periodsPerDay + '"/></div>' +
+          '<div class="form-group"><label>Recess After Period #</label><input type="number" id="cfg-rafter" min="1" max="6" value="' + st.recessAfter + '"/></div>' +
+          '<div class="form-group"><label>Recess Duration (min)</label><input type="number" id="cfg-rdur" min="10" max="60" value="' + st.recessDuration + '"/></div>' +
+          '<div class="form-group"><label>Saturday Half-Day?</label><select id="cfg-half"><option value="yes" ' + (st.halfDaySaturday ? 'selected' : '') + '>Yes</option><option value="no" ' + (!st.halfDaySaturday ? 'selected' : '') + '>No</option></select></div>' +
+          '<div class="form-group"><label>Saturday Periods</label><input type="number" id="cfg-satp" min="2" max="6" value="' + st.saturdayPeriods + '"/></div>' +
+        '</div><button class="btn btn-navy" onclick="saveSetup()">Save Settings</button></div>' +
+        '<div class="card"><div class="card-header"><div class="card-title">Manage Classes (' + st.classes.length + ')</div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+          '<input type="text" id="cfg-new-class" placeholder="New class name (e.g. Class VI)" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;"/>' +
+          '<button class="btn btn-navy" onclick="addClass()">+ Add Class</button></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          st.classes.map(function(c) { return '<span class="class-chip">' + escHtml(c) + ' <button onclick="deleteClass(\'' + escAttr(c) + '\')">&times;</button></span>'; }).join('') +
+        '</div></div>' +
+        '<div class="card"><div class="card-header"><div class="card-title">Bell Schedule Preview</div></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          bell.map(function(b) { return '<div class="stat-box" style="min-width:130px;padding:9px 12px;"><div class="stat-label">' + b.label + '</div><div style="font-weight:700;font-size:0.88rem;color:var(--navy);">' + b.start + ' - ' + b.end + '</div></div>'; }).join('') +
+        '</div></div>';
+    }
+
+    function saveSetup() {
+      state.settings.schoolName = document.getElementById('cfg-name').value.trim() || state.settings.schoolName;
+      state.settings.tagline = document.getElementById('cfg-tag').value.trim();
+      state.settings.address = document.getElementById('cfg-addr').value.trim();
+      state.settings.phone = document.getElementById('cfg-phone').value.trim();
+      var cloudEl = document.getElementById('cfg-cloud');
+      if (cloudEl) state.settings.cloudSyncUrl = cloudEl.value.trim();
+      state.settings.periodsPerDay = Number(document.getElementById('cfg-ppd').value) || 6;
+      state.settings.recessAfter = Number(document.getElementById('cfg-rafter').value) || 3;
+      state.settings.recessDuration = Number(document.getElementById('cfg-rdur').value) || 25;
+      state.settings.halfDaySaturday = document.getElementById('cfg-half').value === 'yes';
+      state.settings.saturdayPeriods = Number(document.getElementById('cfg-satp').value) || 4;
+      safeSave(); updateHeader(); showToast('Settings saved.'); render();
+    }
+
+    function addClass() {
+      var name = document.getElementById('cfg-new-class').value.trim();
+      if (!name) return;
+      if (state.settings.classes.indexOf(name) !== -1) { showToast('Class already exists.'); return; }
+      state.settings.classes.push(name);
+      DAYS.forEach(function(d) {
+        if (!state.timetable[d]) state.timetable[d] = {};
+        state.timetable[d][name] = new Array(getPeriodsForDay(d)).fill(null);
+      });
+      safeSave(); render();
+    }
+
+    function deleteClass(name) {
+      if (state.settings.classes.length <= 1) return;
+      openConfirm('Delete Class', 'Delete "' + name + '"?', function() {
+        state.settings.classes = state.settings.classes.filter(function(c) { return c !== name; });
+        DAYS.forEach(function(d) { if (state.timetable[d]) delete state.timetable[d][name]; });
+        state.exams = state.exams.filter(function(e) { return e.className !== name; });
+        if (ttSelectedClass === name) ttSelectedClass = state.settings.classes[0];
+        safeSave(); render();
+      });
+    }
+
+    function exportCSV() {
+      var csv = 'Day,Class,Period,Code,Subject,Teacher\n';
+      DAYS.forEach(function(d) {
+        state.settings.classes.forEach(function(c) {
+          var row = state.timetable[d] && state.timetable[d][c] ? state.timetable[d][c] : [];
+          row.forEach(function(cell, i) {
+            var s = cell ? findSubject(cell.subjectId) : null;
+            var t = cell ? findTeacher(cell.teacherId) : null;
+            csv += '"' + d + '","' + c + '","P' + (i + 1) + '","' + (s ? s.code : '') + '","' + (s ? s.name : 'Free') + '","' + (t ? t.name : '') + '"\n';
+          });
+        });
+      });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'SGTM_Timetable_v10.csv';
+      a.click();
+    }
+
+    function exportJSON() {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'SGTM_Backup_v10.json';
+      a.click();
+    }
+
+    function importJSON(evt) {
+      var file = evt.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.settings && parsed.teachers) {
+            state = parsed;
+            if (!state.notices) state.notices = [];
+            safeSave(); updateHeader(); render(); showToast('Backup restored.');
+          }
+        } catch (err) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    try {
+      document.getElementById('foot-year').textContent = new Date().getFullYear();
+      document.getElementById('confirm-ok-btn').onclick = function() {
+        if (confirmCallback) confirmCallback();
+        closeConfirm();
+      };
+      attDate = todayISO();
+      subDate = todayISO();
+      portalDate = todayISO();
+      portalMonth = todayISO().slice(0, 7);
+      state = safeLoad() || getDefaultState();
+      if (!state.notices) state.notices = [];
+      ttSelectedClass = state.settings.classes[0] || 'Pre-Nursery';
+      ttSelectedTeacher = state.teachers[0] ? state.teachers[0].id : '';
+      if (!state.timetable || Object.keys(state.timetable).length === 0) {
+        autoGenerateTimetable(true);
+      }
+      updateHeader();
+      if (isReadOnlyPortal()) {
+        var snapState = decodeStateSnapshot(getHashSnapshotToken());
+        if (snapState) {
+          state = snapState;
+          if (!state.notices) state.notices = [];
+          updateHeader();
+        }
+        var params = new URLSearchParams(window.location.search);
+        var pCls = params.get('class');
+        var pMode = params.get('mode');
+        var pDate = params.get('date');
+        var pMonth = params.get('month');
+        portalClass = (pCls && state.settings.classes.indexOf(pCls) !== -1) ? pCls : (state.settings.classes[0] || 'Pre-Nursery');
+        portalMode = (pMode === 'monthly') ? 'monthly' : 'daily';
+        if (pDate) portalDate = pDate;
+        if (pMonth) portalMonth = pMonth;
+        renderReadOnlyPortal();
+
+        var cloudUrl = (state.settings && state.settings.cloudSyncUrl) ? String(state.settings.cloudSyncUrl).trim() : '';
+        if (cloudUrl) {
+          fetch(cloudUrl)
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(remote) {
+              if (remote && remote.settings && remote.teachers && remote.subjects) {
+                state = remote;
+                if (!state.notices) state.notices = [];
+                updateHeader();
+                renderReadOnlyPortal();
+              }
+            })
+            .catch(function() {});
+        }
+      } else {
+        render();
+      }
+    } catch (bootErr) {
+      showErrorBanner('Initialization failed: ' + (bootErr && bootErr.message ? bootErr.message : String(bootErr)));
+    }
+  </script>
+</body>
+</html>
